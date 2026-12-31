@@ -23,6 +23,8 @@
       "main.js",
       "preload.js",
       "index.html",
+      "server.js",
+      "www/**/*",
       "package.json"
     ],
     "win": {
@@ -38,5 +40,9 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true
     }
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
   }
 }

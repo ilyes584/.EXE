@@ -6,7 +6,7 @@ const { Server } = require("socket.io");
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
-const PORT = Number(process.env.PORT || 3000);
+const PORT = Number(process.env.PORT || 0);
 const rooms = new Map();
 const bank = [
 ["En quelle année YouTube a-t-il été créé ?","2005",["2002","2005","2008","2010"],"YouTube"],
@@ -30,7 +30,7 @@ app.get("/lan", (_req, res) => {
   for (const list of Object.values(os.networkInterfaces())) for (const item of list || []) {
     if (item.family === "IPv4" && !item.internal) addresses.push(item.address);
   }
-  res.json({ addresses, port: PORT });
+  res.json({ addresses, port: server.address()?.port || PORT });
 });
 function publicPlayers(room) {
   return [...room.players.values()].map(p => ({ name: p.name, score: p.score, finished: p.finished }))
@@ -43,7 +43,6 @@ io.on("connection", socket => {
     do { code = Math.random().toString(36).slice(2, 8).toUpperCase(); } while (rooms.has(code));
     const questions = shuffle(bank).slice(0, 10);
     const room = { host: socket.id, status: "waiting", questions, players: new Map() };
-    room.players.set(socket.id, { name: String(name || "Organisateur").slice(0, 18), score: 0, index: 0, finished: false });
     rooms.set(code, room); socket.join(code); socket.data.room = code;
     socket.emit("room-created", { code, questions, players: publicPlayers(room) }); sendPlayers(code);
   });

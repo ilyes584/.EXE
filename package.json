@@ -1,0 +1,42 @@
+{
+  "name": "social-quiz-organisateur",
+  "version": "1.0.0",
+  "description": "Application organisateur pour SOCIAL QUIZ",
+  "main": "main.js",
+  "author": "SOCIAL QUIZ",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^34.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "fr.socialquiz.organisateur",
+    "productName": "SOCIAL QUIZ Organisateur",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "artifactName": "SOCIAL-QUIZ-Organisateur-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}

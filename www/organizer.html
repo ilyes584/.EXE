@@ -19,7 +19,7 @@ function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":
 fetch("/lan").then(r=>r.json()).then(d=>{const urls=(d.addresses||[]).map(ip=>"http://"+ip+":"+d.port);$("phoneUrl").textContent=urls.length?urls.join("  •  "):"Adresse introuvable : vérifie la connexion Wi-Fi.";}).catch(()=>$("phoneUrl").textContent="Adresse réseau indisponible.");
 socket.on("connect",()=>{setStatus("Connecté");socket.emit("create-room",{name:"Organisateur"})});
 socket.on("connect_error",()=>setStatus("Serveur indisponible"));
-socket.on("room-created",d=>{code=d.code;questions=d.questions;$("code").textContent=code;setStatus("Salon prêt");showError("")});
+socket.on("room-created",d=>{code=d.code;questions=d.questions;$("code").textContent=code;$("start").disabled=false;setStatus("Salon prêt");showError("")});
 socket.on("players-update",list=>{latestPlayers=list||[];$("count").textContent=latestPlayers.length;$("players").innerHTML=latestPlayers.length?latestPlayers.map(p=>'<div class="player"><span>'+escapeHtml(p.name)+'</span><span>Connecté</span></div>').join(""):'<p class="muted">En attente de joueurs…</p>';});
 socket.on("room-error",showError);
 $("start").onclick=()=>{if(!code||started)return;started=true;$("start").disabled=true;$("start").textContent="PARTIE EN COURS";socket.emit("start-room",{code});};

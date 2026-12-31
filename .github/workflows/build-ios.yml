@@ -1,0 +1,41 @@
+name: Build iOS App
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "ios/**"
+      - "www/**"
+      - "server.js"
+      - ".github/workflows/build-ios.yml"
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        run: xcodegen generate --spec ios/project.yml
+      - name: Build unsigned iPhone app
+        run: |
+          xcodebuild \
+            -project ios/SocialQuiz.xcodeproj \
+            -scheme SocialQuiz \
+            -sdk iphoneos \
+            -configuration Release \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+      - name: Package app
+        run: |
+          cd build/Build/Products/Release-iphoneos
+          ditto -c -k --sequesterRsrc --keepParent "SOCIAL QUIZ.app" "$GITHUB_WORKSPACE/SOCIAL-QUIZ-iPhone-unsigned.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SOCIAL-QUIZ-iPhone-unsigned
+          path: SOCIAL-QUIZ-iPhone-unsigned.zip
+          if-no-files-found: error
+          retention-days: 30

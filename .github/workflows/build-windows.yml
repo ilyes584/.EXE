@@ -8,6 +8,8 @@ on:
       - "main.js"
       - "preload.js"
       - "index.html"
+      - "server.js"
+      - "www/**"
       - ".github/workflows/build-windows.yml"
 permissions:
   contents: read

@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SOCIAL QUIZ Organisateur</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#f3f0ff,#eaf7ff);color:#24233b;min-height:100vh;display:grid;place-items:center;padding:24px}.panel{width:min(760px,100%);background:#fff;border:1px solid #e8e7f2;border-radius:24px;padding:38px;box-shadow:0 18px 60px #36305b18}h1{font-size:34px;margin:0 0 8px}p{line-height:1.55;color:#626178}.tag{display:inline-block;background:#eeeaff;color:#5744ad;border-radius:99px;padding:7px 12px;font-size:12px;font-weight:bold;margin-bottom:18px}.field{margin:25px 0 14px}label{display:block;font-weight:bold;margin-bottom:9px}input{width:100%;padding:15px;border:1px solid #d9d7e8;border-radius:12px;font-size:16px}button{width:100%;padding:16px;border:0;border-radius:12px;background:#6554d9;color:white;font-size:16px;font-weight:bold;cursor:pointer}button:hover{background:#5140c3}.hint{font-size:13px;margin-top:18px}.status{margin-top:14px;min-height:22px;font-weight:bold;color:#a33}footer{border-top:1px solid #eeeef5;margin-top:28px;padding-top:18px;color:#77768c;font-size:12px}
+</style></head><body><main class="panel"><span class="tag">APPLICATION WINDOWS · ORGANISATEUR</span><h1>SOCIAL QUIZ</h1><p>Ouvre ton espace organisateur sur l'ordinateur. Depuis le site, tu pourras créer un salon, afficher le code aux joueurs et piloter la partie lorsque le serveur en ligne sera publié.</p>
+<div class="field"><label for="url">Adresse du jeu en ligne</label><input id="url" type="url" placeholder="https://ton-jeu.onrender.com"></div>
+<button id="open">OUVRIR LE PANNEAU ORGANISATEUR</button><div class="status" id="status" role="status"></div>
+<p class="hint">Les joueurs rejoignent ensuite le salon depuis le navigateur de leur téléphone avec le code affiché à l'écran.</p>
+<footer>Cette application est une fenêtre de lancement. Elle nécessite une adresse de jeu déjà publiée en ligne ; elle n'héberge pas elle-même les salons.</footer></main>
+<script>
+const input=document.getElementById("url"),status=document.getElementById("status");
+document.getElementById("open").addEventListener("click",async()=>{const r=await window.organizer.openGame(input.value.trim());status.textContent=r.ok?"Le jeu s'ouvre dans ton navigateur.":r.error;});
+input.addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("open").click()});
+</script></body></html>

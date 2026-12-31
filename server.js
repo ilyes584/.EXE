@@ -65,12 +65,44 @@ function publicPlayers(room) {
     .sort((a, b) => b.score - a.score);
 }
 function sendPlayers(code) { const room = rooms.get(code); if (room) io.to(code).emit("players-update", publicPlayers(room)); }
+function openQuestion(code) {
+  const room = rooms.get(code);
+  if (!room || room.status !== "playing") return;
+  if (room.currentIndex >= room.questions.length) {
+    room.status = "finished";
+    io.to(code).emit("game-over", { leaderboard: publicPlayers(room) });
+    return;
+  }
+  room.responses = new Map();
+  const q = room.questions[room.currentIndex];
+  io.to(code).emit("question-open", { index: room.currentIndex, question: q[0], options: q[2], category: q[3], duration: 15 });
+  clearTimeout(room.questionTimer);
+  room.questionTimer = setTimeout(() => revealQuestion(code), 15000);
+}
+function revealQuestion(code) {
+  const room = rooms.get(code);
+  if (!room || room.status !== "playing" || !room.responses) return;
+  clearTimeout(room.questionTimer);
+  const q = room.questions[room.currentIndex];
+  const answers = [...room.players.entries()].map(([id, p]) => {
+    const answer = room.responses.has(id) ? room.responses.get(id) : null;
+    const correct = answer === q[1];
+    if (correct) p.score++;
+    return { name: p.name, answer, correct, answered: room.responses.has(id) };
+  });
+  io.to(code).emit("question-results", { index: room.currentIndex, correctAnswer: q[1], answers, leaderboard: publicPlayers(room) });
+  clearTimeout(room.revealTimer);
+  room.revealTimer = setTimeout(() => {
+    room.currentIndex++;
+    openQuestion(code);
+  }, 4500);
+}
 io.on("connection", socket => {
   socket.on("create-room", ({ name }) => {
     let code;
     do { code = Math.random().toString(36).slice(2, 8).toUpperCase(); } while (rooms.has(code));
     const questions = shuffle(bank).slice(0, 10);
-    const room = { host: socket.id, status: "waiting", questions, players: new Map() };
+    const room = { host: socket.id, status: "waiting", questions, players: new Map(), currentIndex: 0, responses: new Map(), questionTimer: null, revealTimer: null };
     rooms.set(code, room); socket.join(code); socket.data.room = code;
     socket.emit("room-created", { code, questions, players: publicPlayers(room) }); sendPlayers(code);
   });
@@ -86,12 +118,14 @@ io.on("connection", socket => {
   socket.on("start-room", ({ code }) => {
     const room = rooms.get(code);
     if (!room || room.host !== socket.id || room.status !== "waiting") return;
-    room.status = "playing"; io.to(code).emit("game-started", { questions: room.questions });
+    room.status = "playing"; room.currentIndex = 0; io.to(code).emit("game-started", { questions: room.questions }); openQuestion(code);
   });
   socket.on("restart-room", ({ code }) => {
     const room = rooms.get(code);
     if (!room || room.host !== socket.id) return;
+    clearTimeout(room.questionTimer); clearTimeout(room.revealTimer);
     room.questions = shuffle(bank).slice(0, 10);
+    room.currentIndex = 0; room.responses = new Map();
     room.status = "playing";
     for (const player of room.players.values()) {
       player.score = 0;
@@ -99,13 +133,13 @@ io.on("connection", socket => {
       player.finished = false;
     }
     io.to(code).emit("game-started", { questions: room.questions });
-    sendPlayers(code);
+    sendPlayers(code); openQuestion(code);
   });
   socket.on("answer", ({ code, answer, questionIndex }) => {
     const room = rooms.get(code), p = room && room.players.get(socket.id);
-    if (!room || room.status !== "playing" || !p || p.finished || questionIndex !== p.index || questionIndex < 0 || questionIndex >= 10) return;
-    if (answer === room.questions[questionIndex][1]) p.score++;
-    p.index++; io.to(code).emit("leaderboard", publicPlayers(room));
+    if (!room || room.status !== "playing" || !p || questionIndex !== room.currentIndex || room.responses.has(socket.id)) return;
+    room.responses.set(socket.id, answer == null ? null : String(answer));
+    if (room.responses.size >= room.players.size) revealQuestion(code);
   });
   socket.on("finished", ({ code }) => {
     const room = rooms.get(code), p = room && room.players.get(socket.id);

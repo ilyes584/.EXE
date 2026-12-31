@@ -29,7 +29,8 @@ const bank=[
 ];
 const $=id=>document.getElementById(id);
 fetch("/lan").then(r=>r.json()).then(d=>{$("phoneAddress").textContent=d.addresses.length?d.addresses.map(ip=>"http://"+ip+":"+d.port).join("  •  "):"Adresse réseau introuvable. Vérifie le Wi-Fi de l’ordinateur.";}).catch(()=>$("phoneAddress").textContent="Adresse réseau indisponible.");
-const localServer=typeof io!=="undefined";\nconst socket=localServer?io():{emit(){},on(){}};
+const localServer=typeof io!=="undefined";
+const socket=localServer?io():{emit(){},on(){}};
 let roomId=null,playerName="",questions=[],index=0,score=0,locked=false,isMulti=false,isHost=false,timerHandle=null,secondsLeft=15;
 function show(id){["home","lobby","game","end"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
 function shuffle(a){return [...a].sort(()=>Math.random()-.5)}

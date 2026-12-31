@@ -88,6 +88,19 @@ io.on("connection", socket => {
     if (!room || room.host !== socket.id || room.status !== "waiting") return;
     room.status = "playing"; io.to(code).emit("game-started", { questions: room.questions });
   });
+  socket.on("restart-room", ({ code }) => {
+    const room = rooms.get(code);
+    if (!room || room.host !== socket.id) return;
+    room.questions = shuffle(bank).slice(0, 10);
+    room.status = "playing";
+    for (const player of room.players.values()) {
+      player.score = 0;
+      player.index = 0;
+      player.finished = false;
+    }
+    io.to(code).emit("game-started", { questions: room.questions });
+    sendPlayers(code);
+  });
   socket.on("answer", ({ code, answer, questionIndex }) => {
     const room = rooms.get(code), p = room && room.players.get(socket.id);
     if (!room || room.status !== "playing" || !p || p.finished || questionIndex !== p.index || questionIndex < 0 || questionIndex >= 10) return;
